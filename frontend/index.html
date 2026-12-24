@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据分析可视化平台 · Data Insight Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563EB'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='white'>◈</text></svg>" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/vendor/echarts.min.js"></script>
+</head>
+<body>
+  <!-- 顶部导航 56px -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="nav-brand" role="button" tabindex="0" aria-label="返回工作台">
+        <span class="brand-logo">◈</span>
+        <span class="brand-name">Data Insight Studio</span>
+      </div>
+      <nav class="topnav" aria-label="主导航">
+        <button class="nav-item active" data-view="workbench">工作台</button>
+        <button class="nav-item" data-view="history">历史记录</button>
+        <button class="nav-item" data-view="docs">方法说明</button>
+      </nav>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-btn" aria-label="切换主题" title="切换明暗主题">☀</button>
+        <div class="avatar" title="本地用户">U</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 步骤条 72px（仅在工作流视图显示） -->
+  <div id="stepbar-wrap" class="stepbar-wrap">
+    <div class="stepbar-inner" id="stepbar"></div>
+  </div>
+
+  <!-- 主内容区：最大宽 1280px 居中 -->
+  <main class="main">
+    <div id="view-container" class="view-container"></div>
+  </main>
+
+  <!-- 全局提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
