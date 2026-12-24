@@ -112,12 +112,7 @@ export function drawFigure(container, figure, delay = 0) {
   const box = document.createElement('div');
   const isTreeLike = type === 'dendrogram' || type === 'tree';
   box.className = `chart-box${isTreeLike ? ' tall' : ''}`;
-  // 树/树状图节点较多时自动增高，避免标签重叠挤压
-  if (isTreeLike) {
-    const root = treeRoot(data);
-    const leaves = countLeaves(root);
-    if (leaves > 8) box.style.height = `${Math.max(460, leaves * 36 + 60)}px`;
-  }
+  applyAutoHeight(box, type, data);
   container.appendChild(box);
 
   const doInit = () => {
@@ -225,12 +220,20 @@ function heatmapOption(data) {
     grid: { left: 80, right: 24, top: 20, bottom: xLabels.length > 20 ? 90 : 56, containLabel: true },
     xAxis: {
       type: 'category', data: xLabels, splitArea: { show: true },
-      axisLabel: { rotate: xLabels.length > 12 ? 45 : 0, fontSize: 10, color: dark ? '#94A3B8' : '#64748B' },
+      axisLabel: {
+        rotate: xLabels.length > 12 ? 45 : 0, fontSize: 10,
+        interval: Math.max(0, Math.ceil(xLabels.length / 25) - 1),
+        color: dark ? '#94A3B8' : '#64748B',
+      },
       axisLine: { show: false }, axisTick: { show: false },
     },
     yAxis: {
       type: 'category', data: yLabels, splitArea: { show: true },
-      axisLabel: { fontSize: 10, color: dark ? '#94A3B8' : '#64748B' },
+      axisLabel: {
+        fontSize: 10,
+        interval: Math.max(0, Math.ceil(yLabels.length / 25) - 1),
+        color: dark ? '#94A3B8' : '#64748B',
+      },
       axisLine: { show: false }, axisTick: { show: false },
     },
     visualMap: {
@@ -257,7 +260,13 @@ function barOption(data) {
     legend: { ...baseOption().legend, data: (data.series || []).map((s) => s.name) },
     grid: { left: 90, right: 30, top: 36, bottom: 48, containLabel: true },
     xAxis: { type: 'value', name: data.xLabel || '', ...axis },
-    yAxis: { type: 'category', data: cats, ...axis, axisLabel: { ...axis.axisLabel, width: 110, overflow: 'truncate' } },
+    yAxis: {
+      type: 'category', data: cats, ...axis,
+      axisLabel: {
+        ...axis.axisLabel, width: 110, overflow: 'truncate',
+        interval: Math.max(0, Math.ceil(cats.length / 25) - 1),
+      },
+    },
     series: (data.series || []).map((s) => ({
       name: s.name, type: 'bar', data: s.data || [],
       itemStyle: { color: s.color || '#2563EB', borderRadius: [0, 4, 4, 0] },
@@ -268,22 +277,46 @@ function barOption(data) {
 
 /** 把 AGNES 合并历史转成 ECharts 正交树，形成树状图。 */
 function dendrogramOption(data) {
+  const root = dendrogramRoot(data);
+  return treeOption(root.children?.length ? root : { name: '样本', children: [] });
+}
+
+/** 根据数据规模自动调整图表容器高度，避免大样本下标签/条目重叠。 */
+function applyAutoHeight(box, type, data) {
+  if (type === 'dendrogram') {
+    const leaves = countLeaves(dendrogramRoot(data));
+    if (leaves > 8) box.style.height = `${Math.min(3200, Math.max(460, leaves * 20 + 80))}px`;
+  } else if (type === 'tree') {
+    const leaves = countLeaves(treeRoot(data));
+    if (leaves > 8) box.style.height = `${Math.min(1600, Math.max(460, leaves * 36 + 60))}px`;
+  } else if (type === 'heatmap') {
+    const rows = (data.yLabels || []).length;
+    const cols = (data.xLabels || []).length;
+    if (rows > 30 || cols > 30) {
+      box.style.height = `${Math.min(640, Math.max(380, rows * 4 + 80))}px`;
+    }
+  } else if (type === 'bar') {
+    const cats = (data.categories || []).length;
+    if (cats > 20) box.style.height = `${Math.min(1500, Math.max(380, cats * 10 + 40))}px`;
+  }
+}
+
+/** 把 AGNES 的 labels + linkages 还原成 ECharts 树根，供高度估算与渲染共用。 */
+function dendrogramRoot(data) {
   const labels = data.labels || [];
   const linkages = data.linkages || [];
-  if (!linkages.length) return treeOption({ name: '样本', children: [] });
-
+  if (!linkages.length) return { name: '合并树', children: [] };
   const nodes = new Map();
   labels.forEach((l, i) => nodes.set(i, { name: l, value: 0, children: [] }));
   linkages.forEach(([left, right, dist], idx) => {
-    const id = labels.length + idx;
-    nodes.set(id, {
+    nodes.set(labels.length + idx, {
       name: `d=${Number(dist).toFixed(3)}`,
       value: Number(dist),
       children: [nodes.get(left), nodes.get(right)].filter(Boolean),
     });
   });
   const root = nodes.get(labels.length + linkages.length - 1);
-  return treeOption({ name: '合并树', children: root ? root.children : [] });
+  return { name: '合并树', children: root ? root.children : [] };
 }
 
 /** 兼容根节点直接传入或 { tree: root } 包装形式。 */
