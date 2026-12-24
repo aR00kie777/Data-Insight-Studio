@@ -1,18 +1,5 @@
-"""CART 分类决策树。
-
-来源：原 PycharmProjects/DecisoinTree 项目（CART.py + Node.py）。
-核心算法保持一致：基于 Gini 不纯度增益选择最优切分点，递归构建二叉树。
-
-修复的问题（原代码无法运行）：
-  - 原 fit() 调用 self._build / self._gini / self._best_split，但类中定义的
-    方法名是 build / gini / best_split（无下划线），调用即 AttributeError；
-    本实现统一方法命名，逻辑正确可运行。
-  - 原 Node 仅用 __slots__ 声明字段且从未初始化，访问 node.feature 等属性会
-    AttributeError；本实现补齐构造函数与默认值。
-  - 原 best_split 用 np.bincount(y, minlength=n_classes) 假设标签连续，
-    本实现先用 encode_labels 映射任意类别标签，避免索引越界。
-  - 移除原 main.py 中的 load_iris 测试代码。
-补齐可视化：树结构图、特征重要性条形图、混淆矩阵热力图。
+"""
+CART 分类决策树。
 """
 
 from __future__ import annotations

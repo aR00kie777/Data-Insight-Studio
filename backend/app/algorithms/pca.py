@@ -1,15 +1,5 @@
-"""PCA 主成分分析。
-
-来源：原 PycharmProjects/PCA 项目（PCA.py 的 get_pca）。
-核心算法保持一致：中心化 → 协方差矩阵 → 特征值分解 → 降序排序 →
-取前 k 个主成分 → 主成分得分 → 解释方差比与累计方差比。
-
-修复点：
-  - 原 ``idx = np.argsort(eigvals[::-1])`` 写法依赖两次反转，语义隐晦且易错；
-    改为更严谨的 ``np.argsort(eigvals)[::-1]``（明确降序）。
-  - 原 main.py 中 load_breast_cancer / load_iris 等测试用内置数据集已剔除；
-    本模块只接受调用方传入的数据。
-补齐可视化：碎石图、得分散点图、载荷热力图、方差贡献表、双标图。
+"""
+PCA 主成分分析。
 """
 
 from __future__ import annotations

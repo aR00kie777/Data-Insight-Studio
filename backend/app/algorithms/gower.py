@@ -1,17 +1,4 @@
 """Gower 混合类型距离 / 相似性分析。
-
-来源：原 Similarity and Dissimilarity 项目（Gower.py 的 get_distnce_matrix）。
-核心算法保持一致：数值型用极差归一化的绝对差，类别型用相等/不等（0/1），
-缺失值成对跳过，最终对所有属性取平均得到 Gower 距离。
-
-修复的问题：
-  - 原实现 ``(ci != cj).astype(float)`` 对标量 numpy 布尔值调用 .astype 会
-    报错；改为显式 float() 转换。
-  - 原实现要求传入属性类型列表 L，字符串 "Integer"/"Categorical" 与前端
-    类型体系不一致；本实现统一用 ColumnType（numeric/categorical/datetime），
-    datetime 按数值处理（转时间戳）。
-  - 移除空数据处理隐患，增加全缺失列保护。
-补齐可视化：距离热力图、相似性热力图、最近邻条形图、最近邻表。
 """
 
 from __future__ import annotations
@@ -29,7 +16,7 @@ def get_distance_matrix(
     data: pd.DataFrame,
     types: dict[str, ColumnType],
 ) -> np.ndarray:
-    """计算 Gower 距离矩阵（核心算法，与原项目一致）。
+    """计算 Gower 距离矩阵。
 
     Args:
         data: 仅含参与计算列的数据表。

@@ -1,14 +1,5 @@
-"""AGNES 层次聚类（自底向上，单链接）。
-
-来源：原 PycharmProjects/Clusting 项目（AGNES.py 的 get_cluster）。
-核心算法保持一致：初始每样本一簇，反复合并距离最近的两簇（单链接 d_min），
-直到簇数降为 k。
-
-修复的问题：
-  - 原实现用 sys.maxsize 作哨兵、并原地挪动 C 列表下标管理簇，逻辑脆弱且
-    i_idx > j_idx 时的行删除易错；改为基于簇 id 的显式管理，稳定可靠。
-  - 移除原 main.py 中 load_wine 测试数据。
-补齐可视化：树状图（dendrogram）、聚类散点图（取前两特征）、簇大小分布。
+"""
+AGNES 层次聚类（自底向上，单链接）。
 """
 
 from __future__ import annotations
